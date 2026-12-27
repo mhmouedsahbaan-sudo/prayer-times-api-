@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="./index.css" />
+  </head>
+  <body style="direction: rtl">
+    <div class="container">
+      <h1 id="citys">القاهرة</h1>
+      <h4 id="date"></h4>
+      <hr />
+      <div class="pray">
+        <div>
+          <h2>الفجر</h2>
+          <h5 id="Fajr"></h5>
+        </div>
+        <div>
+          <h2>الشروق</h2>
+          <h5 id="Sunrise"></h5>
+        </div>
+        <div>
+          <h2>الظهر</h2>
+          <h5 id="Dhuhr"></h5>
+        </div>
+        <div>
+          <h2>العصر</h2>
+          <h5 id="Asr"></h5>
+        </div>
+        <div>
+          <h2>المغرب</h2>
+          <h5 id="Maghrib"></h5>
+        </div>
+        <div>
+          <h2>العشاء</h2>
+          <h5 id="Isha"></h5>
+        </div>
+      </div>
+      <div class="selector">
+        <select name="" id="selcets"></select>
+      </div>
+    </div>
+    <script src="./node_modules/axios/dist/axios.min.js"></script>
+    <script>
+  
+
+      let myelment = document.getElementById("selcets");
+      myelment.addEventListener("change", function (e) {
+        document.getElementById("citys").innerHTML=this.value
+        if (this.value === "القاهرة") {
+          getpray("Al Qāhirah");
+        } else if (this.value === "الجيزة") {
+          getpray("Al Jīzah");
+        } else if (this.value === "الاسكندرية") {
+          getpray("Al Iskandarīyah");
+        } else if (this.value === "المنيا") {
+          getpray("Al Minyā");
+        }else{
+          getpray("")
+          console.log("erro");
+          
+        }
+      });
+
+      function getpray(aden) {
+        let parms = {
+          country: "EG",
+          city: aden,
+        };
+        axios
+          .get("https://api.aladhan.com/v1/timingsByCity", {
+            params:parms,
+          })
+          .then((response) => {
+            const timings = response.data.data.timings;
+            const myid = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
+            myid.map((e) => {
+              pray(e, timings[e]);
+            });
+
+            document.getElementById("date").innerHTML =
+              `${response.data.data.date.hijri.weekday.ar + "" + response.data.data.date.readable}`;
+          })
+          .catch((error) => {
+            console.error(error);
+          });
+      }
+
+      let mycity = ["القاهرة", "الجيزة", "الاسكندرية", "المنيا"];
+      for (citi of mycity) {
+        let mycontent = `
+           <option value=${citi}>${citi}</option>
+        `;
+        document.getElementById("selcets").innerHTML += mycontent;
+      }
+     getpray("Al Qāhirah")
+      function pray(id, city) {
+        document.getElementById(`${id}`).innerHTML = city;
+      }
+    </script>
+  </body>
+</html>
